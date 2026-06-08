@@ -1,7 +1,10 @@
+import logging
 from urllib.parse import quote
 import http.client
 import requests
 import json
+
+logger = logging.getLogger(__name__)
 
 
 conn = http.client.HTTPSConnection("www.douyin.com")
@@ -74,8 +77,9 @@ def get_ttwid(ac_nonce, __ac_signature, encoded_text):
         ttwid = cookie_dict.get('ttwid')
         conn.close()
         return ttwid
-    except Exception as e:
-        print(f"报错{e}")
+    except Exception:
+        logger.exception("Failed to get ttwid")
+        return None
 
 
 def get_cookie_dict(response):

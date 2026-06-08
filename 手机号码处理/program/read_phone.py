@@ -1,7 +1,10 @@
+import logging
 from datetime import datetime
 from phone import Phone
 import pandas as pd
 import os
+
+logger = logging.getLogger(__name__)
 
 
 class ReadPhone(object):
@@ -60,10 +63,9 @@ class ReadPhone(object):
                     "运营商": ''
                 }
             return xlsx_keys
-        except Exception as e:
-            print(phone_str)
-            print(e)
-            pass
+        except Exception:
+            logger.exception("Failed to parse phone number: %s", phone_str)
+            return None
 
     def run(self, folder_path, excel_path):
         # 递归地查找所有子文件夹中的 xlsx 文件

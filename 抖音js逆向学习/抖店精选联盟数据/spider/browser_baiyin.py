@@ -1,8 +1,11 @@
+import logging
 from multiprocessing import Queue
 from selenium.webdriver.common.by import By
 from selenium import webdriver
 from base import Base
 import time
+
+logger = logging.getLogger(__name__)
 
 
 class BrowserBaiyin(Base):
@@ -46,7 +49,8 @@ class BrowserBaiyin(Base):
                 row_cnt = self.eb_supports.do(sql)
                 self.log(f"重置任务-{self.project_table}-{row_cnt}个")
                 return '找不到资源'
-        except (Exception, ValueError) as e:
+        except (Exception, ValueError):
+            logger.exception("put_item handshake failed")
             return "put_item 握手失败"
 
     def get_sign_url(self, project_item):
@@ -75,9 +79,8 @@ class BrowserBaiyin(Base):
                       f" and deduplication = '{deduplication}';"
                 self.eb_supports.do(sql)
                 self.log(f"入库成功 {task_id}-{deduplication}")
-        except (Exception, ValueError) as e:
-            print(e)
-            pass
+        except (Exception, ValueError):
+            logger.exception("Error in get_sign_url for task: %s", project_item[0])
 
     def run(self):
         while True:

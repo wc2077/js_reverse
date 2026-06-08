@@ -1,3 +1,4 @@
+import logging
 import base64
 import re
 import cv2
@@ -10,6 +11,8 @@ from pyDes import des
 from urllib import parse
 import gc
 import traceback
+
+logger = logging.getLogger(__name__)
 r = requests.session()
 r.keep_alive = False
 
@@ -42,7 +45,7 @@ def pyObDecode(value):
     while True:
         try:
             c = value[d]
-        except:
+        except IndexError:
             break
         d += 1
         c = standard.index(c)
@@ -79,8 +82,8 @@ def re_get(url, headers, params=None):
         try:
             response = r.get(url, headers=headers, params=params, timeout=10)
             return response
-        except:
-            print(traceback.format_exc())
+        except requests.RequestException:
+            logger.exception("Request failed for %s, retrying...", url)
             time.sleep(3)
             continue
 
@@ -217,7 +220,8 @@ def moveArray(obDecodeArray, obDecodeText):
                 break
             else:
                 obDecodeArray.append(obDecodeArray.pop(0))
-        except Exception as e:
+        except Exception:
+            logger.debug("Array rotation step during obDecode")
             obDecodeArray.append(obDecodeArray.pop(0))
 
     return obDecodeArray
@@ -1296,8 +1300,8 @@ def reply_xhs(rid, timestamp2):
         try:
             response = r.post(url, headers=headers, json=data, timeout=10)
             break
-        except:
-            print(traceback.format_exc())
+        except requests.RequestException:
+            logger.exception("POST request failed for %s, retrying...", url)
             time.sleep(2)
             continue
 

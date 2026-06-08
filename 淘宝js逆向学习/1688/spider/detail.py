@@ -1,8 +1,11 @@
+import logging
 import re
 import json
 from spider.baes import Baes
 import http.client
 import time
+
+logger = logging.getLogger(__name__)
 
 
 class Detail(Baes):
@@ -40,8 +43,8 @@ class Detail(Baes):
             else:
                 print(f"Request failed with status {response.status}")
 
-        except Exception as e:
-            print(f"An error occurred: {e}")
+        except Exception:
+            logger.exception("Error fetching detail page: %s", self.url)
 
         finally:
             conn.close()

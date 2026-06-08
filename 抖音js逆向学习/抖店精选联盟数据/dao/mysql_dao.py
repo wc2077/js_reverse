@@ -1,12 +1,14 @@
 # -*- coding: utf8 -*-
+import logging
 from collections import OrderedDict
 from copy import deepcopy
 import pymysql
 import time
 from DBUtils.PooledDB import PooledDB
 from DBUtils.PersistentDB import PersistentDB
-import traceback
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 
 class StoreMysqlPool(object):
@@ -66,10 +68,9 @@ class StoreMysqlPool(object):
             db.commit()
             rows = cur.fetchall()
         except pymysql.OperationalError:
-            print(traceback.format_exc())
-        except Exception as e:
-            print('query{}'.format(e))
-            print(traceback.format_exc())
+            logger.exception("OperationalError during query: %s", sql[:200])
+        except Exception:
+            logger.exception("Unexpected error during query: %s", sql[:200])
         finally:
             cur.close()
             self.close(db)
@@ -105,12 +106,10 @@ class StoreMysqlPool(object):
             elif flag == 'rowcount':
                 r = cur.rowcount
         except pymysql.OperationalError:
-            print("time: %s; Error on %s: %s" % (str(datetime.now()), self.host, sql[0: 200]))
-            print(traceback.format_exc())
+            logger.exception("OperationalError during do() on %s: %s", self.host, sql[:200])
             r = -1
         except Exception:
-            print("time: %s; Error to MySQL on %s: %s" % (str(datetime.now()), self.host, sql[0: 200]))
-            print(traceback.format_exc())
+            logger.exception("Unexpected error during do() on %s: %s", self.host, sql[:200])
             r = -1
         finally:
             cur.close()
@@ -143,7 +142,7 @@ class StoreMysqlPool(object):
             sql = "insert ignore into %s(%s) values(%s)" % (table, fields[:-1], values[:-1])
             return self.do(sql)
         except Exception:
-            print(traceback.format_exc())
+            logger.exception("Failed to save to table '%s'", table)
             return -1
 
     def saveMany(self, sql, values, flag='lastrowid'):
@@ -168,12 +167,10 @@ class StoreMysqlPool(object):
                 r = cur.rowcount
 
         except pymysql.OperationalError:
-            print("Error connecting to MySQL on %s: %s" % (self.host, sql[0:255]))
-            print(traceback.format_exc())
+            logger.exception("OperationalError during saveMany on %s: %s", self.host, sql[:255])
             r = -1
         except Exception:
-            print("Error connecting to MySQL on %s: %s" % (self.host, sql[0:255]))
-            print(traceback.format_exc())
+            logger.exception("Unexpected error during saveMany on %s: %s", self.host, sql[:255])
             r = -1
         finally:
             cur.close()
@@ -209,7 +206,7 @@ class StoreMysqlPool(object):
                         str(field_value)) + "'"
                 return self.do(sql, flag='rowcount')
             except Exception:
-                print(traceback.format_exc())
+                logger.exception("Failed to update table '%s'", table)
                 return -1
 
     def saveorupdate(self, table, data, field, mapping_fields=dict()):
@@ -242,7 +239,7 @@ class StoreMysqlPool(object):
             else:
                 return self.save(table, data, mapping_fields)
         except Exception:
-            print(traceback.format_exc())
+            logger.exception("Failed saveorupdate on table '%s'", table)
             return -1
 
     def tableCreate(self, tb_name, likeTable):
@@ -319,8 +316,8 @@ class StoreMysqlPool(object):
                 return res
             else:
                 return -3
-        except Exception as e:
-            print('insert_many{}'.format(e))
+        except Exception:
+            logger.exception("Failed insert_many into table '%s'", table)
             return -2
 
     def close_all(self):

@@ -1,5 +1,8 @@
+import logging
 import os
 import fitz
+
+logger = logging.getLogger(__name__)
 
 dimlimit = 0  # 100  # 每个图像边缘的最小像素数限制
 relsize = 0  # 0.05  # 图像：图像尺寸比必须大于此值（5%）
@@ -25,7 +28,8 @@ def recoverpix(doc, item):
 
         try:
             pix = fitz.Pixmap(pix0, mask)
-        except:  # 如果有问题，回退到原始基本图像
+        except Exception:
+            logger.warning("Failed to apply SMask for xref=%d, falling back to base image", xref)
             pix = fitz.Pixmap(doc.extract_image(xref)["image"])
 
         if pix0.n > 3:

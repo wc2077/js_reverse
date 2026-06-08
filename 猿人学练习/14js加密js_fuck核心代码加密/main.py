@@ -1,6 +1,9 @@
+import logging
 import execjs
 import time
 import requests
+
+logger = logging.getLogger(__name__)
 
 
 with open('./AES.js') as f:
@@ -48,6 +51,7 @@ def run():
         try:
             res_dict = challenge14(page, uc)
         except Exception:
+            logger.exception("challenge14 request failed on page %d", page)
             continue
         data_list = res_dict.get('data')
         for data in data_list:

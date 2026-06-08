@@ -25,8 +25,12 @@ const (
 // ========================
 func main() {
 	// ---- 日志 ----
-	f, _ := os.OpenFile("agent.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
-	log.SetOutput(f)
+	f, err := os.OpenFile("agent.log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	if err != nil {
+		log.Printf("failed to open log file: %v, using stderr", err)
+	} else {
+		log.SetOutput(f)
+	}
 
 	// ---- 防重复启动 ----
 	if !singleInstance() {
@@ -131,7 +135,10 @@ func openFolderHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	exec.Command("explorer.exe", absPath).Start()
+	if err := exec.Command("explorer.exe", absPath).Start(); err != nil {
+		http.Error(w, "failed to open folder: "+err.Error(), 500)
+		return
+	}
 	w.Write([]byte("opened"))
 }
 
