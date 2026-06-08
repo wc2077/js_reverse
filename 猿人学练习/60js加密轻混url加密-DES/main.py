@@ -1,3 +1,7 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
 import requests
 
 
@@ -31,8 +35,7 @@ def run():
         encrypted_text = get_decrypt(str(page))
         response_json = challenge60(page, encrypted_text)
         data_list = response_json.get('data')
-        for data in data_list:
-            data_num += int(data.get('value'))
+        data_num += sum_values(data_list)
         print(data_num)
 
 

@@ -1,3 +1,7 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
 import json
 import requests
 
@@ -23,10 +27,8 @@ def run():
         if page == 51:
             data_list[0]['value'] = '5734\r'
 
-        data_list_num = []
-        for data in data_list:
-            data_list_num.append(int(data.get('value')))
-            data_num += int(data.get('value'))
+        data_list_num = [int(d['value']) for d in data_list]
+        data_num += sum_values(data_list)
         print(data_list_num, page)
         print(data_num)
     print(data_num)

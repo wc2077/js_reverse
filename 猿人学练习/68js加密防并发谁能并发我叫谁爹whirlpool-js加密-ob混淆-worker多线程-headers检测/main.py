@@ -1,3 +1,7 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
 import requests
 
 
@@ -75,10 +79,8 @@ def run():
         print(res_dict)
         res_dict = challenge68(page, res_dict)
         data_list = res_dict.get('data')
-        data_list_num = []
-        for data in data_list:
-            data_list_num.append(int(data.get('value')))
-            data_num += int(data.get('value'))
+        data_list_num = [int(d['value']) for d in data_list]
+        data_num += sum_values(data_list)
         print(data_list_num, page)
         print(data_num)
 

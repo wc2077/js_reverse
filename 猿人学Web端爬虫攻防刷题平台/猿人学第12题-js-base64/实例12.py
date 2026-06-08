@@ -1,5 +1,8 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.crypto_utils import base64_encode
 import requests
-import base64
 import json
 
 
@@ -8,7 +11,7 @@ def get_num():
     num = 0
     for i in range(1, 6):
         con_str = 'yuanrenxue' + str(i)
-        ba_str = base64.b64encode(con_str.encode()).decode()
+        ba_str = base64_encode(con_str)
         url = f"https://match.yuanrenxue.com/api/match/12?page={i}&m={ba_str}"
         Headers = {
             "user-agent": "yuanrenxue.project",

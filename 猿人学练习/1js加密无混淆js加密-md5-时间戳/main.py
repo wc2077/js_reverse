@@ -1,20 +1,15 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.crypto_utils import base64_encode
+from shared.crypto_utils import md5_hex
+from shared.data_utils import sum_values
 import requests
 import time
-import base64
-import hashlib
 
 
-def md5_value(key):
-    input_name = hashlib.md5()
-    input_name.update(key.encode("utf-8"))
-    sign = (input_name.hexdigest()).lower()
-    return sign
 
 
-def base64_value(key):
-    base64_a_timestamp = base64.b64encode(key.encode('utf8'))
-    base64_str = str(base64_a_timestamp, 'utf-8')
-    return base64_str
 
 
 def challenge1(page, safe, timestamp):
@@ -34,12 +29,11 @@ def run():
         timestamp = str(int(time.time()))
         a_timestamp = '9622' + timestamp
         print(a_timestamp)
-        base64_str = base64_value(a_timestamp)
-        safe = md5_value(base64_str)
+        base64_str = base64_encode(a_timestamp)
+        safe = md5_hex(base64_str)
         res_dict = challenge1(page, safe, timestamp)
         data_list = res_dict.get('data')
-        for data in data_list:
-            data_num += int(data.get('value'))
+        data_num += sum_values(data_list)
         print(data_num)
     print(data_num)
 

@@ -1,16 +1,15 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.crypto_utils import md5_hex
+from shared.crypto_utils import md5_hex_16
+from shared.data_utils import sum_values
 import json
 import requests
-import hashlib
 
 
-def md5_value_32(key):
-    sign = hashlib.md5(key.encode()).hexdigest()
-    return sign
 
 
-def md5_value_16(key):
-    sign = hashlib.md5(key.encode()).hexdigest()[8:-8]
-    return sign
 
 
 def challenge58(page, token):
@@ -28,11 +27,10 @@ def challenge58(page, token):
 def run():
     data_num = 0
     for page in range(1, 101):
-        safe = md5_value_16(str(page))
+        safe = md5_hex_16(str(page))
         res_dict = json.loads(challenge58(page, safe))
         data_list = res_dict.get('data')
-        for data in data_list:
-            data_num += int(data.get('value'))
+        data_num += sum_values(data_list)
         print(data_num)
     print(data_num)
 

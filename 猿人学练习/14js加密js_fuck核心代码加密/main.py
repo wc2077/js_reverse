@@ -1,11 +1,15 @@
-import execjs
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
+from shared.js_executor import compile_js
 import time
 import requests
 
 
 with open('./AES.js') as f:
     Str_code = f.read()
-js = execjs.compile(Str_code)
+js = compile_js(Str_code)
 
 
 def aesEncrypt(data):
@@ -50,8 +54,7 @@ def run():
         except Exception:
             continue
         data_list = res_dict.get('data')
-        for data in data_list:
-            data_num += int(data.get('value'))
+        data_num += sum_values(data_list)
         print(data_num)
         if page == 100:
             break
