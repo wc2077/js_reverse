@@ -2,6 +2,7 @@ import requests
 from dao.mongo_dao import MyMongodb, MongoDao
 from spider.baes import Baes
 from datetime import datetime
+import ast
 import json
 import re
 
@@ -29,7 +30,7 @@ class 企业产品商品内容描述(Baes):
 
                 try:
                     offer_details = re.findall(r'offer_details=(.*);', res.text)[0]
-                    offer_details_dict = eval(offer_details).get('content')
+                    offer_details_dict = ast.literal_eval(offer_details).get('content')
                 except IndexError:
                     offer_details_dict = re.findall(r'desc=\'(.*)\';', res.text)[0]
 

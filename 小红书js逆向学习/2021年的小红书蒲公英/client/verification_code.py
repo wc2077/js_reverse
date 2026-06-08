@@ -1,3 +1,4 @@
+import ast
 import base64
 import re
 import cv2
@@ -153,7 +154,7 @@ def getInitArray(obDecodeText):
     obDecodeArrayStart = re.search("var _\w{6,9}=\['", obDecodeText).span()[1] - 2
     obDecodeArrayEnd = re.search("'\];", obDecodeText).span()[1] - 1
 
-    obDecodeArray = eval(obDecodeText[obDecodeArrayStart:obDecodeArrayEnd])
+    obDecodeArray = ast.literal_eval(obDecodeText[obDecodeArrayStart:obDecodeArrayEnd])
     return obDecodeArray
 
 
@@ -299,13 +300,13 @@ def getParams(jsText, f, jsArray):
                 if digitNum == 8:
                     desKey = v
             if len(value) == 10:
-                v = eval(value)
+                v = ast.literal_eval(value)
                 letterNum, digitNum = static(v)
                 if letterNum >= 1 and digitNum >= 1 and letterNum + digitNum == 8:
                     desKey = v
                 if digitNum == 8:
                     desKey = v
-        params[eval(startKey)[::-1]] = desKey[::-1]
+        params[ast.literal_eval(startKey)[::-1]] = desKey[::-1]
 
     return params
 
