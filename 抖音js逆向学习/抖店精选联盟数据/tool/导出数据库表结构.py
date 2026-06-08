@@ -1,13 +1,21 @@
 import settings
 import os
+import subprocess
 
 PATH_STR = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
 
 def export_database_table_structure(host, user, password, db, path):
-    dump101 = f'mysqldump --column-statistics=0 -h {host} -u{user} -p{password} -d {db} > {path}'
-    result = os.system(dump101)
-    print(result)
+    cmd = [
+        'mysqldump', '--column-statistics=0',
+        '-h', host,
+        f'-u{user}',
+        f'-p{password}',
+        '-d', db,
+    ]
+    with open(path, 'w') as outfile:
+        result = subprocess.run(cmd, stdout=outfile, stderr=subprocess.PIPE)
+    print(result.returncode)
 
 
 def daduoduo_tabel():

@@ -21,7 +21,7 @@ else:
     mysql_server_baiyin = {
         "host": '127.0.0.1',
         "user": 'root',
-        "password": '123456',
+        "password": os.environ.get('DB_PASSWORD_BAIYIN', ''),
         "db": 'eb_supports_baiyin',
         "port": 3306,
         "charset": 'utf8mb4'

@@ -245,31 +245,39 @@ class StoreMysqlPool(object):
             print(traceback.format_exc())
             return -1
 
+    @staticmethod
+    def _validate_identifier(name):
+        """Validate that a string is a safe SQL identifier (table name, etc.)."""
+        import re
+        if not re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', name):
+            raise ValueError(f"Invalid SQL identifier: {name!r}")
+        return name
+
     def tableCreate(self, tb_name, likeTable):
         """
         创建数据表格
         :param tb_name: table's name
         :return: 1 ok , -1 error
         """
-        # sql = "SELECT table_name FROM information_schema.TABLES WHERE table_name ='{}';".format(tb_name)
+        tb_name = self._validate_identifier(tb_name)
+        likeTable = self._validate_identifier(likeTable)
+
         sql = "show tables;"
         datas = self.query(sql)
         if tb_name in [str(i[0]) for i in datas]:
-            # 存在
-            sql = "select * from {} limit 10;".format(tb_name)
+            sql = "select * from `{}` limit 10;".format(tb_name)
             if not self.query(sql):
                 print("{} 是空表, 正在truncate.....".format(tb_name))
-                sql = " truncate {};".format(tb_name)
+                sql = "truncate `{}`;".format(tb_name)
                 datas = self.query(sql)
             else:
                 print("表格存在：{}".format(tb_name))
 
         else:
-            # 不存在 创建 清空
             print("{} 表格不存在，正在创建....".format(tb_name))
-            sql = "create table {} like {};".format(tb_name, likeTable)
+            sql = "create table `{}` like `{}`;".format(tb_name, likeTable)
             datas = self.query(sql)
-            sql = " truncate {};".format(tb_name)
+            sql = "truncate `{}`;".format(tb_name)
             datas = self.query(sql)
         return 1
 
