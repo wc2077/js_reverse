@@ -1,3 +1,7 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
 import requests
 import time
 import json
@@ -20,9 +24,7 @@ def get_res(page):
     print(res_dict)
     data_list = res_dict.get('data')
     sum_value = 0
-    for data in data_list:
-        value = data.get('value')
-        sum_value += value
+    sum_value += sum_values(data_list)
     return sum_value
 
 

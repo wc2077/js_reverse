@@ -1,17 +1,15 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.crypto_utils import md5_hex
 from parsel import Selector
 import base64
 import requests
-import hashlib
 import ddddocr
 
 ocr = ddddocr.DdddOcr(beta=True)
 
 
-def md5_value(key):
-    input_name = hashlib.md5()
-    input_name.update(key.encode("utf-8"))
-    sign = (input_name.hexdigest()).lower()
-    return sign
 
 
 def challenge19(page):
@@ -35,7 +33,7 @@ def run():
         key = response_json.get('key')
         value = response_json.get('value')
         encode_str = base64.encodebytes((key + value).encode('utf8'))
-        res_md5 = md5_value(str(encode_str, 'utf-8').replace('=', '').rstrip())
+        res_md5 = md5_hex(str(encode_str, 'utf-8').replace('=', '').rstrip())
         info_sel = Selector(info)
         info_list = info_sel.xpath('//td[@class="info"]').extract()
 

@@ -1,3 +1,7 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.data_utils import sum_values
 import json
 import requests
 import websocket
@@ -37,8 +41,7 @@ def on_message(ws, message):
     global data_num
     data_list = json.loads(message).get('data')
     print(data_list)
-    for data in data_list:
-        data_num += int(data.get('value'))
+    data_num += sum_values(data_list)
     print(data_num)
 
 

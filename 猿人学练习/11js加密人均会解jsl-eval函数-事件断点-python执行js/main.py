@@ -1,6 +1,9 @@
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(__file__), '..', '..'))
+
+from shared.js_executor import compile_js
 from parsel import Selector
 import requests
-import execjs
 
 
 def get_cookie(jsStr):
@@ -36,7 +39,7 @@ def run():
             return a
         }
     """
-    js = execjs.compile(js + end_js)
+    js = compile_js(js + end_js)
     jsStr = js.call("cookie_js")
     cookie = get_cookie(jsStr)
     print(cookie)
