@@ -1,3 +1,4 @@
+import logging
 from urllib.parse import urlparse
 import requests
 import os
@@ -6,6 +7,8 @@ from datetime import datetime
 import gevent
 import gevent.monkey
 from gevent import Greenlet
+
+logger = logging.getLogger(__name__)
 
 DOCS_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 excel_path = os.path.join(DOCS_PATH, 'docs/')
@@ -28,7 +31,8 @@ class 图片下载协程(object):
                 f.write(r.content)
             print(f"【{datetime.now()}】图片下载{image_url}")
             return 1
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to download image: %s", image_url)
             return -1
 
     def mkdir(self, path):

@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from program.extract_from_pages import read_pdf
 from base import Base
@@ -6,6 +7,8 @@ import pandas as pd
 import pytesseract
 import platform
 import os
+
+logger = logging.getLogger(__name__)
 
 
 class PDFBase(Base):
@@ -32,6 +35,7 @@ class PDFBase(Base):
             read_pdf(input_pdf, output_image)
         except Exception as e:
             self.log(f"出现异常：{e}")
+            raise
 
     @staticmethod
     def read_img_ocr_binarization(img_path, standard=205):
@@ -80,8 +84,8 @@ class PDFBase(Base):
                     file_path = entry.path
                     try:
                         os.remove(file_path)
-                    except Exception as e:
-                        self.log(f"错误信息：{e}")
+                    except OSError as e:
+                        logger.warning("Failed to remove file %s: %s", file_path, e)
 
     @staticmethod
     def is_valid_time(input_str):

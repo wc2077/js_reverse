@@ -1,3 +1,4 @@
+import logging
 from urllib.parse import urlparse
 import settings
 import requests
@@ -5,6 +6,8 @@ import os
 from dao.mongo_dao import MyMongodb
 from spider.baes import Baes
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 
 class 图片下载(Baes):
@@ -21,7 +24,8 @@ class 图片下载(Baes):
             with open(f'{settings.excel_path}{path}/{image_name}', 'wb') as f:
                 f.write(r.content)
             return 1
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to download image: %s", image_url)
             return -1
 
     def mkdir(self, path):

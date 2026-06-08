@@ -1,9 +1,12 @@
+import logging
 import json
 
 import requests
 from hyper.contrib import HTTP20Adapter
 import time
 import random
+
+logger = logging.getLogger(__name__)
 
 
 def get_v(page, time_stamp):
@@ -44,7 +47,8 @@ while True:
         json_data = s.get(url_).text
         json_data = json.loads(json_data)
         print(json_data)
-    except Exception as e:
+    except Exception:
+        logger.exception("Request failed for page %d", i)
         continue
     data_list = json_data.get('data')
     for j in data_list:

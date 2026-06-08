@@ -1,8 +1,11 @@
+import logging
 from program.pdf_base import PDFBase
 import pdfplumber
 import cv2
 import os
 import re
+
+logger = logging.getLogger(__name__)
 
 
 class TestingAgencyReport(PDFBase):
@@ -45,8 +48,8 @@ class TestingAgencyReport(PDFBase):
                                 text_dict['标志'] = '国cma,'
                             if '191020340175' in line:
                                 text_dict['标志'] = '省cma,'
-                    except cv2.error as c:
-                        self.log(c)
+                    except cv2.error:
+                        logger.exception("cv2 error processing image: %s", entry.path)
 
                     if text_dict.get('标志'):
                         self.xlsx_keys['标志'] += text_dict.get('标志')
@@ -73,8 +76,8 @@ class TestingAgencyReport(PDFBase):
                 if '样品名称' in line:
                     try:
                         self.xlsx_keys['样品名称'] = line.strip().replace('样品名称: ', '').replace('样品名称:', '')
-                    except Exception as e:
-                        print(e)
+                    except Exception:
+                        logger.exception("Failed to extract 样品名称 from line: %s", line)
                         self.xlsx_keys['样品名称'] = ''
                 if 'Article Name:' in line:
                     self.xlsx_keys['样品名称'] = line.split("Article Name")[1].strip().replace(': ', '')

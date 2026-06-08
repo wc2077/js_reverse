@@ -1,5 +1,8 @@
+import logging
 import pandas as pd
 import json
+
+logger = logging.getLogger(__name__)
 
 
 class File(object):
@@ -21,14 +24,16 @@ class File(object):
                 columns=columns_list
             )
             frame.to_csv(filename)
-        except Exception as e:
-            raise e
+        except Exception:
+            logger.exception("Failed to write CSV: %s", filename)
+            raise
         return True
 
     def read(self, filename):
+        filepath = f'../docs/{filename}.csv'
         try:
-            filename = f'../docs/{filename}.csv'
-            frame = pd.read_csv(filename)
-        except Exception as e:
-            raise e
+            frame = pd.read_csv(filepath)
+        except Exception:
+            logger.exception("Failed to read CSV: %s", filepath)
+            raise
         return frame

@@ -1,9 +1,12 @@
+import logging
 from dao.mongo_dao import MongoDao, MyMongodb
 from scrapy.selector import Selector
 from spider.baes import Baes
 from datetime import datetime
 import json
 import re
+
+logger = logging.getLogger(__name__)
 
 
 class extractor(Baes):
@@ -78,7 +81,8 @@ class extractor(Baes):
                         "imageURI": image.get('imageURI').split('/')[-1]
                     }
                     images.append(image_item)
-            except Exception as e:
+            except Exception:
+                logger.exception("Failed to parse images for offer: %s", offerId)
                 continue
 
             a_590893001984 = data.get('590893001984')
@@ -87,7 +91,8 @@ class extractor(Baes):
             else:
                 try:
                     priceModel = a_590893001984.get('data').get('priceModel')
-                except Exception as e:
+                except Exception:
+                    logger.exception("Failed to extract priceModel for offer: %s", offerId)
                     continue
 
             a_590893001997 = data.get('590893001997')

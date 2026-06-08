@@ -1,6 +1,9 @@
+import logging
 import requests
 import json
 import time
+
+logger = logging.getLogger(__name__)
 
 
 def challenge4(page):
@@ -32,8 +35,8 @@ def challenge4(page):
         try:
             res_dict = json.loads(response.text)
             return res_dict
-        except json.decoder.JSONDecodeError as e:
-            print(f'报错-{page}')
+        except json.decoder.JSONDecodeError:
+            logger.warning("JSONDecodeError on page %s, retrying...", page)
 
 
 def run():
